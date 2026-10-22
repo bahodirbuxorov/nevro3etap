@@ -51,6 +51,11 @@ fbq('track', 'PageView');`,
           // wid = shu sayt uchun berilgan workspace identifikatori.
           src: 'https://api.meta.saivo.uz/tracker.js?wid=9056a3cb-4ab7-4db9-af59-65dfe5963295',
           async: true
+        },
+        {
+          // VenaAI tracker (my.venaai.uz) — data-key shu sayt uchun berilgan kalit.
+          src: 'https://my.venaai.uz/tracker.js',
+          'data-key': 'ML1jh2OLUwPAETPmVzr7Owdtysx1II_R'
         }
       ],
       noscript: [
