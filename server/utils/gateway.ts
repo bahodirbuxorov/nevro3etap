@@ -1,3 +1,5 @@
+import { waitUntil } from '@vercel/functions';
+
 // Bitrix24 enumeration ID → o'zbek nomi mapping
 const REGION_LABELS: Record<string, string> = {
 	'70': 'Toshkent shahri',
@@ -246,10 +248,45 @@ export async function sendToBitrix(
 			} catch (error) {
 				console.error('[Bitrix] Error adding timeline comment:', error);
 			}
+
+			// A Bitrix robot converts the lead into a deal a few seconds later and copies neither
+			// COMMENTS nor the timeline, so managers working the deal never saw the problem.
+			// Wait for that deal after the response is sent and comment on it too.
+			waitUntil(commentOnDealFromLead(url, leadId, `Muammo: ${payload.problems.join(', ')}`));
 		}
 
 		return leadResponse;
 	} catch (error) {
 		console.error('[Bitrix] Error sending lead/contact:', error);
 	}
+}
+
+async function commentOnDealFromLead(url: string, leadId: number, comment: string) {
+	for (let attempt = 0; attempt < 10; attempt++) {
+		await new Promise((resolve) => setTimeout(resolve, 2000));
+		try {
+			const deals = await $fetch<{ result?: { ID: string; COMMENTS?: string | null }[] }>(`${url}crm.deal.list.json`, {
+				method: 'POST',
+				body: { filter: { LEAD_ID: leadId }, select: ['ID', 'COMMENTS'] },
+			});
+			const deal = deals?.result?.[0];
+			if (!deal) continue;
+
+			await $fetch(`${url}crm.timeline.comment.add.json`, {
+				method: 'POST',
+				body: { fields: { ENTITY_ID: Number(deal.ID), ENTITY_TYPE: 'deal', COMMENT: comment } },
+			});
+			if (!deal.COMMENTS) {
+				await $fetch(`${url}crm.deal.update.json`, {
+					method: 'POST',
+					body: { id: deal.ID, fields: { COMMENTS: comment } },
+				});
+			}
+			return;
+		} catch (error) {
+			console.error('[Bitrix] Error commenting on deal from lead', leadId, error);
+			return;
+		}
+	}
+	console.warn('[Bitrix] No deal created from lead', leadId, 'within 20s; problem stays on the lead only');
 }

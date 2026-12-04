@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fancyapps/ui": "^5.0.36",
+    "@vercel/functions": "^3.12.1",
     "aos": "^2.3.4",
     "maska": "^3.1.1",
     "moment": "^2.30.1",
