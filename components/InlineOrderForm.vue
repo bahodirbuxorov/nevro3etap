@@ -10,7 +10,7 @@
 					<textarea
 						required
 						v-model="problem"
-						rows="3"
+						rows="1"
 						maxlength="500"
 						class="nv-form__input nv-form__textarea"
 						placeholder="Муаммонгизни қисқача ёзинг"
@@ -231,9 +231,10 @@ async function submitForm() {
 	}
 
 	&__textarea {
-		min-height: 96px;
-		resize: vertical;
-		line-height: 1.45;
+		display: block;
+		height: 52px;
+		resize: none;
+		line-height: 1.4;
 	}
 
 	&__select {

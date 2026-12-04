@@ -180,14 +180,14 @@ export async function sendToBitrix(
 	const leadTitle = `Nervslim.uz - ${payload.name}`;
 
 	const commentLines: string[] = [];
+	if (payload.problems && payload.problems.length > 0) {
+		commentLines.push(`Muammo: ${payload.problems.join(', ')}`);
+	}
 	if (payload.regionLabel) {
 		commentLines.push(`Viloyat: ${payload.regionLabel}`);
 	}
 	if (payload.purpose_label) {
 		commentLines.push(`Maqsad: ${payload.purpose_label}`);
-	}
-	if (payload.problems && payload.problems.length > 0) {
-		commentLines.push(`Muammolar: ${payload.problems.join(', ')}`);
 	}
 	if (payload.utm_medium) {
 		commentLines.push(`Kanal: ${payload.utm_medium}`);
@@ -228,6 +228,25 @@ export async function sendToBitrix(
 				'params[REGISTER_SONET_EVENT]': 'Y',
 			},
 		});
+
+		// The COMMENTS field is easy to miss in the lead card; also post the problem to the lead's timeline.
+		const leadId = (leadResponse as { result?: number } | undefined)?.result;
+		if (leadId && payload.problems && payload.problems.length > 0) {
+			try {
+				await $fetch(`${url}crm.timeline.comment.add.json`, {
+					method: 'POST',
+					body: {
+						fields: {
+							ENTITY_ID: leadId,
+							ENTITY_TYPE: 'lead',
+							COMMENT: `Muammo: ${payload.problems.join(', ')}`,
+						},
+					},
+				});
+			} catch (error) {
+				console.error('[Bitrix] Error adding timeline comment:', error);
+			}
+		}
 
 		return leadResponse;
 	} catch (error) {
