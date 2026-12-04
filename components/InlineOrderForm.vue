@@ -6,7 +6,7 @@
 
 			<form @submit.prevent="submitForm" class="nv-form__form">
 				<label class="nv-form__field">
-					<span class="nv-form__label">Сизни нима безовта қилмоқда?</span>
+					<span class="nv-form__label">Сизни нима муаммо безовта қиляпти?</span>
 					<textarea
 						required
 						v-model="problem"
