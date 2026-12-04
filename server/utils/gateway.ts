@@ -18,6 +18,17 @@ const REGION_LABELS: Record<string, string> = {
 	'44': "Qoraqalpog'iston Respublikasi",
 };
 
+// fetch errors carry the request URL, and both the Bitrix webhook URL and the Telegram
+// bot URL embed their secret tokens — log only the status and the API's own description.
+export function safeError(error: unknown) {
+	const e = error as { statusCode?: number; status?: number; data?: { error?: string; error_description?: string; description?: string } };
+	return {
+		status: e?.statusCode ?? e?.status,
+		error: e?.data?.error,
+		description: e?.data?.error_description ?? e?.data?.description,
+	};
+}
+
 const DOMAIN_TOPIC_MAP: Record<string, number> = {
 	'1.nevroslim.uz': 4,
 	'nevroslim.uz': 2,
@@ -246,7 +257,7 @@ export async function sendToBitrix(
 					},
 				});
 			} catch (error) {
-				console.error('[Bitrix] Error adding timeline comment:', error);
+				console.error('[Bitrix] Error adding timeline comment:', safeError(error));
 			}
 
 			// A Bitrix robot converts the lead into a deal a few seconds later and copies neither
@@ -257,7 +268,7 @@ export async function sendToBitrix(
 
 		return leadResponse;
 	} catch (error) {
-		console.error('[Bitrix] Error sending lead/contact:', error);
+		console.error('[Bitrix] Error sending lead/contact:', safeError(error));
 	}
 }
 
@@ -284,7 +295,7 @@ async function commentOnDealFromLead(url: string, leadId: number, comment: strin
 			}
 			return;
 		} catch (error) {
-			console.error('[Bitrix] Error commenting on deal from lead', leadId, error);
+			console.error('[Bitrix] Error commenting on deal from lead', leadId, safeError(error));
 			return;
 		}
 	}

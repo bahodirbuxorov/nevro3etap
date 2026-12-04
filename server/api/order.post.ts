@@ -1,4 +1,4 @@
-import { normalizeOrderPayload, sendToTelegram, sendToBitrix } from '../utils/gateway';
+import { normalizeOrderPayload, sendToTelegram, sendToBitrix, safeError } from '../utils/gateway';
 
 export default defineEventHandler(async (event) => {
 	const body = await readBody(event);
@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
 	results.forEach((res, index) => {
 		if (res.status === 'rejected') {
 			const type = index === 0 ? 'Telegram' : 'Bitrix';
-			console.error(`[Order API] ${type} integration failed:`, res.reason);
+			console.error(`[Order API] ${type} integration failed:`, safeError(res.reason));
 		}
 	});
 
