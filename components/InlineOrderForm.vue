@@ -6,20 +6,6 @@
 
 			<form @submit.prevent="submitForm" class="nv-form__form">
 				<label class="nv-form__field">
-					<span class="nv-form__label">Сизни нима муаммо безовта қиляпти?</span>
-					<textarea
-						required
-						v-model="problem"
-						rows="1"
-						maxlength="500"
-						class="nv-form__input nv-form__textarea"
-						placeholder="Муаммонгизни қисқача ёзинг"
-						@invalid="setProblemHint"
-						@input="clearProblemHint"
-					></textarea>
-				</label>
-
-				<label class="nv-form__field">
 					<span class="nv-form__label">Исмингиз</span>
 					<input required v-model="name" type="text" autocomplete="given-name" class="nv-form__input" placeholder="Исмингизни киритинг" />
 				</label>
@@ -88,18 +74,9 @@ const emit = defineEmits<{
 const { capture: captureUtm, get: getUtm } = useUtmParams()
 onMounted(() => captureUtm())
 
-const problem = ref('');
 const name = ref('');
 const phone = ref('+998');
 
-// Browser's own "fill out this field" bubble follows the phone's UI language; say it in Uzbek.
-function setProblemHint(e: Event) {
-	(e.target as HTMLTextAreaElement).setCustomValidity('Илтимос, муаммонгизни ёзинг');
-}
-
-function clearProblemHint(e: Event) {
-	(e.target as HTMLTextAreaElement).setCustomValidity('');
-}
 const isSubmitting = ref(false);
 const isDuplicateModal = ref(false);
 
@@ -143,8 +120,6 @@ async function submitForm() {
 			body: {
 				name: name.value,
 				phone_number: normalizedPhone,
-				// Sent as problems[] — server/utils/gateway.ts prints it in Telegram and the Bitrix comment.
-				problems: problem.value.trim() ? [problem.value.trim()] : [],
 				...getUtm(),
 			},
 		});
@@ -155,7 +130,6 @@ async function submitForm() {
 		} else {
 			savePhone(normalizedPhone);
 
-			problem.value = '';
 			name.value = '';
 			phone.value = '+998';
 			emit('submitted');
@@ -228,13 +202,6 @@ async function submitForm() {
 			background: #fff;
 			box-shadow: 0 0 0 4px rgba(44, 154, 72, 0.15);
 		}
-	}
-
-	&__textarea {
-		display: block;
-		height: 52px;
-		resize: none;
-		line-height: 1.4;
 	}
 
 	&__select {
