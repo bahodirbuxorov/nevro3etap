@@ -32,7 +32,13 @@ export function normalizeOrderPayload(body: Record<string, unknown>) {
 	const region = typeof body.region === 'string' ? body.region : '';
 	const regionLabel = REGION_LABELS[region] || region;
 	const purpose_label = typeof body.purpose_label === 'string' ? body.purpose_label : '';
-	const problems = Array.isArray(body.problems) ? body.problems.filter((p): p is string => typeof p === 'string') : [];
+	const problems = Array.isArray(body.problems)
+		? body.problems
+				.filter((p): p is string => typeof p === 'string')
+				.map((p) => p.trim().slice(0, 500))
+				.filter(Boolean)
+				.slice(0, 10)
+		: [];
 	const utm_source = typeof body.utm_source === 'string' ? body.utm_source : undefined;
 	const utm_medium = typeof body.utm_medium === 'string' ? body.utm_medium : undefined;
 	const source_direction = typeof body.source_direction === 'string' ? body.source_direction : undefined;
